@@ -1,0 +1,11 @@
+{
+  "name": "foreverwebs-wp-plugins",
+  "private": true,
+  "description": "恆遠數位科技自行研發的 WordPress 外掛",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/run.mjs",
+    "lint:php": "docker run --rm -v \"$PWD\":/app -w /app php:8.3-cli sh -c 'for f in $(find . -name \"*.php\" -not -path \"./node_modules/*\"); do php -l \"$f\" || exit 1; done'"
+  }
+}

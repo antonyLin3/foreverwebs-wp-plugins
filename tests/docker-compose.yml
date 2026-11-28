@@ -1,0 +1,52 @@
+# 測試用的拋棄式 WordPress：npm test 會自己起、測完自己收。
+name: fw-wp-plugins-test
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wp
+      MARIADB_USER: wp
+      MARIADB_PASSWORD: wp
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 30
+  wordpress:
+    image: wordpress:php8.3-apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FW_TEST_PORT:-8089}:80"
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_DB_NAME: wp
+      WORDPRESS_CONFIG_EXTRA: |
+        define('FW_LH_TRUST_PROXY', true);
+        define('DISABLE_WP_CRON', true);
+    volumes:
+      - wp:/var/www/html
+      - ../fw-emergency-banner:/var/www/html/wp-content/plugins/fw-emergency-banner:ro
+      - ../fw-event-blocks:/var/www/html/wp-content/plugins/fw-event-blocks:ro
+      - ../fw-login-hardening:/var/www/html/wp-content/plugins/fw-login-hardening:ro
+  cli:
+    image: wordpress:cli-php8.3
+    user: "33:33"
+    depends_on:
+      - wordpress
+    environment:
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wp
+      WORDPRESS_DB_NAME: wp
+    volumes:
+      - wp:/var/www/html
+      - ../fw-emergency-banner:/var/www/html/wp-content/plugins/fw-emergency-banner:ro
+      - ../fw-event-blocks:/var/www/html/wp-content/plugins/fw-event-blocks:ro
+      - ../fw-login-hardening:/var/www/html/wp-content/plugins/fw-login-hardening:ro
+    entrypoint: ["sleep", "infinity"]
+volumes:
+  wp:
